@@ -1,0 +1,16 @@
+{
+  "seed": 777,
+  "folds": 5,
+  "bootstrap_successes": 2000,
+  "bootstrap_failed_attempts": 0,
+  "salim_status": "paper-derived approximation, not exact Salim/Ibrahim reproduction",
+  "source_paths": {
+    "salim_oof": "/media/synology/G/314554044/diabetes_project/results/salim_style_unweighted_5fold_seed777/oof_all.csv.gz",
+    "rajpoot_oof": "/media/synology/G/314554044/diabetes_project/results/paper_fair_comparison_seed777/oof_all.csv.gz",
+    "clinical_oof": "/media/synology/G/314554044/diabetes_project/results/ccs_catboost_5fold_seed777/oof_all.csv.gz",
+    "meps_oof": "/media/synology/G/314554044/diabetes_project/results/meps_all_disease_30d_transfer_seed777/oof_all.csv.gz",
+    "cdc_oof": "/media/synology/G/314554044/diabetes_project/results/ccs_cdc_catboost_teacher_5fold_seed777/oof_all.csv.gz"
+  },
+  "multiplicity": "Bonferroni 98.75% AP intervals for four primary comparisons",
+  "top_fraction": 0.1
+}

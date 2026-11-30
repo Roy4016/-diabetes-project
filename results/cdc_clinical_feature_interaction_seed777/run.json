@@ -1,0 +1,40 @@
+{
+  "seed": 777,
+  "folds": 5,
+  "bootstrap": 2000,
+  "shap_rows_per_fold": 1000,
+  "cdc_teacher": {
+    "teacher": "CatBoost",
+    "respondents": 35346,
+    "target": "CDC self-rated general health fair/poor; not readmission",
+    "bridge_features": [
+      "bridge_age",
+      "bridge_sex",
+      "bridge_high_bp",
+      "bridge_high_chol"
+    ],
+    "validation_rows": 7070,
+    "held_out_cdc_ap": 0.4898568352301621,
+    "held_out_cdc_auroc": 0.5970849146849603,
+    "parameters": {
+      "iterations": 300,
+      "depth": 3,
+      "learning_rate": 0.05,
+      "l2_leaf_reg": 2.0
+    }
+  },
+  "hgb_selection": "patient-disjoint inner AP",
+  "catboost_selection": "saved outer-train choices",
+  "threshold": "top 10% per outer test fold",
+  "fusion": "50:50 probabilities",
+  "inputs": {
+    "hospital": "/media/synology/G/314554044/diabetes_project/data/raw/uci/diabetic_data.csv",
+    "ccs_file": "/media/synology/G/314554044/diabetes_project/data/raw/ahrq/Single_Level_CCS_2015.zip",
+    "cdc_data": "/media/synology/G/314554044/diabetes_project/data/raw/cdc/diabetes_012_health_indicators_BRFSS2015.csv",
+    "reference_oof": "/media/synology/G/314554044/diabetes_project/results/meps_event_ccs_group_hgb_seed777/oof_all.csv",
+    "clinical_oof": "/media/synology/G/314554044/diabetes_project/results/ccs_catboost_5fold_seed777/oof_all.csv.gz",
+    "cdc_oof": "/media/synology/G/314554044/diabetes_project/results/ccs_cdc_catboost_teacher_5fold_seed777/oof_all.csv.gz",
+    "catboost_trials": "/media/synology/G/314554044/diabetes_project/results/ccs_catboost_5fold_seed777/catboost_inner_trials.csv",
+    "previous": "/media/synology/G/314554044/diabetes_project/results/final_feature_importance_ablation_seed777/three_version_comparison"
+  }
+}

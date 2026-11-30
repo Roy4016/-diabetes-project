@@ -1,0 +1,19 @@
+Comparison,Metric,Observed_Difference,CI95_Lower,CI95_Upper,Fraction_Negative,Successful_Replicates,Failed_Replicates,BootstrapReplicates,ResamplingUnit,Quantile_Bins
+CDC - Clinical-only,Brier,-7.28684286824266e-06,-2.7534974497590222e-05,1.3205267088925602e-05,0.752,2000,0,2000,patient within fold,re-estimated for each model and fold in every draw
+CDC - Clinical-only,ECE_quantile,-0.0005001249487402741,-0.0013245810670788139,0.0005315774529407863,0.805,2000,0,2000,patient within fold,re-estimated for each model and fold in every draw
+CDC - Clinical-only,Log_Loss,-1.8639639656592433e-05,-8.14748173304003e-05,4.60549190116652e-05,0.713,2000,0,2000,patient within fold,re-estimated for each model and fold in every draw
+CDC - Clinical-only,Calibration_Intercept,0.000660924525183515,-0.002897131486681584,0.004213466131512243,0.3625,2000,0,2000,patient within fold,re-estimated for each model and fold in every draw
+CDC - Clinical-only,Calibration_Slope,0.0003669593704558327,-0.0014339382964608414,0.002168431920560963,0.3445,2000,0,2000,patient within fold,re-estimated for each model and fold in every draw
+CDC - Clinical-only,Calibration_in_the_Large,-2.4186119666355643e-05,-0.00029957578530784344,0.0002739504247322289,0.5585,2000,0,2000,patient within fold,re-estimated for each model and fold in every draw
+MEPS - Clinical-only,Brier,-1.1293938420572913e-05,-3.414095946839321e-05,1.0978130472226448e-05,0.847,2000,0,2000,patient within fold,re-estimated for each model and fold in every draw
+MEPS - Clinical-only,ECE_quantile,-0.00017959123432511898,-0.0010974309353888663,0.0009294197576313393,0.5765,2000,0,2000,patient within fold,re-estimated for each model and fold in every draw
+MEPS - Clinical-only,Log_Loss,-4.493975594660471e-05,-0.00012103286923576429,2.816233538182194e-05,0.893,2000,0,2000,patient within fold,re-estimated for each model and fold in every draw
+MEPS - Clinical-only,Calibration_Intercept,0.0023505951169049133,-0.0015427969919259512,0.006580223771493223,0.1135,2000,0,2000,patient within fold,re-estimated for each model and fold in every draw
+MEPS - Clinical-only,Calibration_Slope,0.0008378245422313579,-0.001140132341428095,0.0030069576455332126,0.2015,2000,0,2000,patient within fold,re-estimated for each model and fold in every draw
+MEPS - Clinical-only,Calibration_in_the_Large,0.0007195528981583776,0.0003936605515076246,0.0010469937719520493,0.0,2000,0,2000,patient within fold,re-estimated for each model and fold in every draw
+MEPS - CDC,Brier,-4.007095552330253e-06,-2.745268733761838e-05,1.8221629498476868e-05,0.655,2000,0,2000,patient within fold,re-estimated for each model and fold in every draw
+MEPS - CDC,ECE_quantile,0.0003205337144151551,-0.0006245111314053741,0.0012667820178394733,0.2705,2000,0,2000,patient within fold,re-estimated for each model and fold in every draw
+MEPS - CDC,Log_Loss,-2.6300116290012276e-05,-0.00010442087919753095,4.725488283735421e-05,0.7765,2000,0,2000,patient within fold,re-estimated for each model and fold in every draw
+MEPS - CDC,Calibration_Intercept,0.0016896705917213983,-0.002322664199590595,0.005643455569318561,0.1885,2000,0,2000,patient within fold,re-estimated for each model and fold in every draw
+MEPS - CDC,Calibration_Slope,0.0004708651717755252,-0.0015582572997185106,0.0025215991577069753,0.3075,2000,0,2000,patient within fold,re-estimated for each model and fold in every draw
+MEPS - CDC,Calibration_in_the_Large,0.0007437390178247332,0.0004242688205213591,0.0010556363652261293,0.0,2000,0,2000,patient within fold,re-estimated for each model and fold in every draw

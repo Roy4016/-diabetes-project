@@ -1,0 +1,28 @@
+{
+  "seed": 777,
+  "cohort_rows": 99343,
+  "patients": 69990,
+  "outer_folds": 5,
+  "bootstrap": 2000,
+  "shap_sample_per_fold": 1000,
+  "source_paths": {
+    "reference_oof": "/media/synology/G/314554044/diabetes_project/results/meps_event_ccs_group_hgb_seed777/oof_all.csv",
+    "clinical_oof": "/media/synology/G/314554044/diabetes_project/results/ccs_catboost_5fold_seed777/oof_all.csv.gz",
+    "external_oof": "/media/synology/G/314554044/diabetes_project/results/meps_all_disease_30d_transfer_seed777/oof_all.csv.gz",
+    "hospital": "/media/synology/G/314554044/diabetes_project/data/raw/uci/diabetic_data.csv",
+    "ccs_file": "/media/synology/G/314554044/diabetes_project/data/raw/ahrq/Single_Level_CCS_2015.zip",
+    "meps_events": "/media/synology/G/314554044/diabetes_project/data/processed/meps_events_all_disease_2008_2012/meps_all_disease_event_30d_model.csv",
+    "meps_event_ccs": "/media/synology/G/314554044/diabetes_project/data/processed/meps_events_all_disease_2008_2012/meps_inpatient_event_ccs.csv",
+    "catboost_trials": "/media/synology/G/314554044/diabetes_project/results/ccs_catboost_5fold_seed777/catboost_inner_trials.csv"
+  },
+  "A0_A7_verification": {
+    "A0_AP": 0.2475255471140192,
+    "A7_AP": 0.2473877751896208,
+    "A0_refit_max_abs_diff": 0.0
+  },
+  "hgb_selection": "patient-disjoint inner 20%; five original candidates by AP; outer train refit",
+  "catboost_selection": "saved outer-train-only raw+CCS choices, fixed across all MEPS/ablation fits",
+  "threshold": "top 10% risk within each outer test fold",
+  "shap_output": "CatBoost native ShapValues; raw log-odds; held-out test rows",
+  "no_class_weight_or_resampling": true
+}

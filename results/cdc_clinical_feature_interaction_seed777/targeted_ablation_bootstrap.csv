@@ -1,0 +1,7 @@
+Comparison,Observed,CI95_Lower,CI95_Upper,FractionPositive,BootstrapReplicates,ResamplingUnit
+Clinical-only|No_number_inpatient|AP_Drop,0.02627029110324348,0.021221288284906773,0.031682822865951435,1.0,2000,patient within fold
+Clinical-only|No_discharge_disposition_id|AP_Drop,0.033221528831552195,0.028480833849040838,0.03818326428065265,1.0,2000,patient within fold
+Clinical-only|No_both|AP_Drop,0.0670382587199686,0.06015418832489427,0.07348260409119965,1.0,2000,patient within fold
+CDC|No_number_inpatient|AP_Drop,0.02638822423871477,0.021363257576786,0.03177454591091207,1.0,2000,patient within fold
+CDC|No_discharge_disposition_id|AP_Drop,0.03298211681026879,0.028228788490648114,0.03786287917202385,1.0,2000,patient within fold
+CDC|No_both|AP_Drop,0.067413628957393,0.060481111110958274,0.07389820824142729,1.0,2000,patient within fold

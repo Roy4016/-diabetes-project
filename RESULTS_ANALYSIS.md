@@ -1,10 +1,128 @@
 # 糖尿病 30 天再住院：五折實驗與完整結果分析
 
-更新日期：2026-11-26。正式比較限於同一 99,343 筆、seed 777 病人互斥五折；CDC、MEPS、CMS 為正式 external data。下方「最終 External Data 單來源接法」以 CDC CatBoost Teacher、全疾病 MEPS Teacher、CMS HRRP 的 **1／2／2 個欄位**為準；先前 XGBoost Teacher、四欄 MEPS 統計與三來源聯合實驗保留於歷史紀錄，不與新版混稱。
+更新日期：2026-11-30。正式比較限於同一 99,343 筆、seed 777 病人互斥五折；CDC、MEPS、CMS 為正式 external data。下方「最終 External Data 單來源接法」以 CDC CatBoost Teacher、全疾病 MEPS Teacher、CMS HRRP 的 **1／2／2 個欄位**為準；新版兩兩及三來源組合見下一節。先前 XGBoost Teacher 與四欄 MEPS 統計接法保留於歷史紀錄，不與新版混稱。
 
 原有正式主表由 `complete_final_presentation.py` 與 `build_results_analysis.py` 產生；本次另依後續實驗各自保存的五折摘要及配對分析補充章節。重新執行舊報告產生器可能覆寫新增段落，更新報告時請先保留本檔。正式比較不使用早期單次 holdout、99,340 筆隊列或其他 seed。
 
 主要輸出：[六項指標](results/final_presentation_completion/final_experiment_metrics.csv)、[消融指標](results/final_presentation_completion/final_ablation_metrics.csv)、[配對 bootstrap](results/final_presentation_completion/final_bootstrap_comparisons.csv)、[CMS coverage](results/final_presentation_completion/cms_coverage_analysis.csv)、[CDC＋MEPS＋CMS 聯合結果](results/cms_meps_cdc_catboost_seed777/summary.csv)、[OOF 稽核](results/final_presentation_completion/source_audit.csv)。
+
+## 最新完成：同折文獻比較與三版本最終模型
+
+以下六項數值均為相同 99,343 筆／69,990 人、seed 777 病人互斥五折的算術平均；Precision／Recall／F1 以各外層測試折最高風險 10% 為正例。Salim-style XGBoost 是依論文可取得設定做的 **paper-derived approximation**，原論文沒有公開完整 55 欄映射與全部 grid，故不稱逐項精確復現。Rajpoot HGB 使用其文獻式固定參數，在本專題切分下重跑；不與原論文單次 holdout 的 AP 直接排名。[完整 OOF 稽核、設定與逐折結果](results/final_sota_comparison_seed777/FINAL_SOTA_COMPARISON_REPORT.md)。
+
+| 模型 | PR-AUC (Average Precision, AP) | AUROC | Precision | Recall | F1 | Brier |
+|---|---:|---:|---:|---:|---:|---:|
+| Salim-style XGBoost | 0.211323 | 0.659999 | 0.248640 | 0.218225 | 0.232442 | 0.096990 |
+| Rajpoot HGB 復現 | 0.228703 | 0.671776 | 0.272004 | 0.238729 | 0.254282 | 0.096042 |
+| Raw＋CCS CatBoost | 0.246917 | 0.682729 | 0.285096 | 0.250219 | 0.266521 | 0.095059 |
+| Clinical-only Raw＋CCS HGB／CatBoost 50/50 | 0.247388 | 0.683406 | 0.288016 | 0.252783 | 0.269252 | 0.095055 |
+| Final MEPS All-Disease 50/50 | 0.247526 | 0.683539 | 0.288721 | 0.253402 | 0.269911 | 0.095043 |
+| CDC CatBoost Teacher 50/50 | 0.247640 | 0.683454 | 0.288520 | 0.253225 | 0.269722 | 0.095047 |
+
+每折 encounter、patient、label 與 outer fold 完全對齊，2,000 次病人分折配對 bootstrap 成功 2,000 次。最終 MEPS − Salim-style XGBoost 的 ΔAP **+0.036203**（95% CI **[+0.031496, +0.041059]**），− Rajpoot HGB **+0.018822**（**[+0.015637, +0.022157]**）；四組預定比較的 Bonferroni 98.75% 同時區間仍全為正。相對 Raw＋CCS CatBoost **+0.000609**（**[-0.001039, +0.002425]**）、相對 Clinical-only **+0.000138**（**[-0.000479, +0.000755]**）的區間跨零。這支持在**本固定隊列及外層五折**優於兩個文獻復現基線；不能據此宣稱 MEPS 已證實帶來增益，也不能推廣到其他醫院。[配對結果](results/final_sota_comparison_seed777/final_sota_paired_bootstrap.csv)。
+
+## 新版 External Data 兩兩與三來源組合
+
+這一輪以同一 Raw＋CCS HGB 作 50/50 融合；CatBoost 基底為 Raw＋CCS，按組合接收 CDC CatBoost Teacher 的 `cdc_poor_health`、MEPS 全疾病 Teacher 的 `meps_30d_teacher_risk`／`meps_ccs_log_support`、CMS 的 `cms_readmission_rate`／`cms_mapped`。HGB 不接收外部欄位。這是**最新 1／2／2 接法**，與後文歷史三來源模型不同。[完整六指標與設定](results/final_external_combinations_catboost_seed777/summary.csv)｜[配對 bootstrap](results/final_external_combinations_catboost_seed777/paired_bootstrap.csv)。
+
+| CatBoost 外部欄位 | PR-AUC (Average Precision, AP) | AUROC | Precision | Recall | F1 | Brier | 相對無外部 ΔAP（95% CI） |
+|---|---:|---:|---:|---:|---:|---:|---|
+| 無 | 0.247388 | 0.683406 | 0.288016 | 0.252783 | 0.269252 | 0.095055 | — |
+| CDC | 0.247640 | 0.683454 | 0.288520 | 0.253225 | 0.269722 | 0.095047 | +0.000252 [−0.000394, +0.000796] |
+| MEPS | 0.247526 | 0.683539 | 0.288721 | 0.253402 | 0.269911 | 0.095043 | +0.000138 [−0.000487, +0.000750] |
+| CMS | 0.247473 | 0.683327 | 0.288218 | 0.252959 | 0.269440 | 0.095047 | +0.000085 [−0.000461, +0.000629] |
+| CMS＋MEPS | 0.247487 | 0.683525 | 0.287412 | 0.252252 | 0.268687 | 0.095050 | +0.000099 [−0.000509, +0.000653] |
+| CMS＋CDC | 0.247549 | 0.683480 | 0.289124 | 0.253755 | 0.270287 | 0.095042 | +0.000162 [−0.000427, +0.000669] |
+| MEPS＋CDC | 0.247361 | 0.683437 | 0.287412 | 0.252253 | 0.268687 | 0.095052 | −0.000027 [−0.000630, +0.000579] |
+| CMS＋MEPS＋CDC | 0.247521 | 0.683407 | 0.287815 | 0.252606 | 0.269064 | 0.095046 | +0.000133 [−0.000445, +0.000711] |
+
+上述每一個相對無外部資料的 AP 區間都跨零。多來源的點估計不能證明增加來源數有益；最終方法仍以 MEPS 單來源 50/50 作預先指定比較。
+
+## 最終模型特徵重要性與真正重訓消融
+
+最終 MEPS CatBoost 分支的原生 TreeSHAP 在五個外層測試折各抽 1,000 筆，單位為 raw log-odds；這**只解釋 CatBoost 分支**。前五名依次為 `number_inpatient` **0.240628**、`discharge_disposition_id` **0.138839**、`diag_1` **0.071946**、`payer_code` **0.039963**、`meps_30d_teacher_risk` **0.038067**。`meps_ccs_log_support` 為 **0.009760**、第 24 名；兩個 MEPS 欄位合計占特徵平均絕對 SHAP 約 **4.75%**。SHAP 表示模型使用訊號，不代表增量 AP 或因果效果。[逐折與分組排名](results/final_feature_importance_ablation_seed777/FINAL_FEATURE_IMPORTANCE_ABLATION_REPORT.md)。
+
+下表是最終 **HGB＋CatBoost Ensemble** 的移除後重訓結果。A1–A4 重新訓練受影響的兩分支；A5–A6 只重訓 CatBoost；A7 使用經 OOF 核對的既有無 MEPS CatBoost。A3／A4 同時移除 CCS 衍生的 MEPS 支持度並重訓不使用 CCS 的 Teacher，以防診斷資訊由外部欄位返回。AP Drop = A0 −消融模型；各組六項指標為五折平均。[逐折與 2,000 次配對 CI](results/final_feature_importance_ablation_seed777/ablation_paired_bootstrap.csv)。
+
+| 消融 | PR-AUC (Average Precision, AP) | AUROC | Precision | Recall | F1 | Brier | AP Drop |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| A0 完整最終模型 | 0.247526 | 0.683539 | 0.288721 | 0.253402 | 0.269911 | 0.095043 | — |
+| A1 去 `number_inpatient` | 0.221102 | 0.659954 | 0.254683 | 0.223526 | 0.238090 | 0.096642 | 0.026423 |
+| A2 去 Raw `diag_1/2/3` | 0.244521 | 0.680502 | 0.284391 | 0.249600 | 0.265862 | 0.095237 | 0.003005 |
+| A3 去 CCS `ccs_diag_1/2/3` 及其衍生欄 | 0.245617 | 0.682625 | 0.286808 | 0.251722 | 0.268122 | 0.095152 | 0.001908 |
+| A4 去 Raw 與 CCS 診斷欄及 CCS 衍生欄 | 0.238516 | 0.674403 | 0.279053 | 0.244917 | 0.260873 | 0.095602 | 0.009010 |
+| A5 去 `meps_30d_teacher_risk` | 0.247233 | 0.683315 | 0.288520 | 0.253225 | 0.269722 | 0.095063 | 0.000292 |
+| A6 去 `meps_ccs_log_support` | 0.246988 | 0.683371 | 0.287613 | 0.252429 | 0.268875 | 0.095065 | 0.000537 |
+| A7 去兩個 MEPS 欄位 | 0.247388 | 0.683406 | 0.288016 | 0.252783 | 0.269252 | 0.095055 | 0.000138 |
+
+同批測試就醫的三版本 SHAP 與消融確認：Clinical-only／CDC／MEPS 移除 `number_inpatient` 的 AP Drop 為 **0.026270／0.026388／0.026423**；移除 Raw 診斷為 **0.003030／0.003104／0.003005**；移除 CCS 診斷為 **0.001706／0.002233／0.001908**。CDC 的外部特徵移除後 AP Drop **0.000252**、MEPS 為 **0.000138**，兩者的配對區間皆跨零。不同版本的 AP Drop 差異目前作描述性比較。[三版本同折比較](results/final_feature_importance_ablation_seed777/three_version_comparison/THREE_VERSION_FEATURE_ANALYSIS.md)。
+
+## CDC 改變臨床特徵使用方式：探索性檢驗
+
+在 Clinical-only 與 CDC CatBoost **同一批 5,000 筆外層測試就醫**上，`number_inpatient` 平均絕對 SHAP 增加 **0.005300**（病人配對 CI **[0.004855, 0.005735]**），`discharge_disposition_id` 增加 **0.007174**（**[0.006644, 0.007705]**）；兩者 normalized SHAP share 亦分別增加 **0.003714／0.006262**。CatBoost native interaction strength 對 CDC 分數與這兩欄有非零模型內交互，但這些是歸因／模型結構的觀察。真正重訓後，移除 `number_inpatient` 的 Clinical／CDC AP Drop 為 **0.026270／0.026388**，其 difference-in-AP-drop **+0.000118**（**[-0.000708, +0.000904]**）；移除出院去向為 **0.033222／0.032982**，差 **−0.000239**（**[-0.000956, +0.000506]**）。兩個差值區間跨零，沒有足夠證據說 CDC 改變了這兩個臨床欄位對 AP 的增量貢獻，也沒有證據說 CDC 導致整體 AP 改善。[完整互動與風險排序分析](results/cdc_clinical_feature_interaction_seed777/CDC_FEATURE_INTERACTION_REPORT.md)。
+
+## 最新三版本校準：Clinical-only／CDC／MEPS
+
+只使用三組完全對齊的**原始外層 OOF 機率**，沒有重訓或重校準。五折平均如下；ECE 主分析為每模型、每折各自 10 等頻箱，pooled OOF 指標另列。Brier 同時受辨別能力影響，ECE 對分箱敏感。[完整分箱、校準斜率與報告](results/final_calibration_three_versions_seed777/FINAL_CALIBRATION_REPORT.md)。
+
+| 模型 | Brier ↓ | ECE（10 等頻箱）↓ | Log Loss ↓ | 校準截距（理想 0） | 校準斜率（理想 1） | Calibration-in-the-Large |
+|---|---:|---:|---:|---:|---:|---:|
+| Clinical-only | 0.095055 | 0.007626 | 0.330559 | 0.192372 | 1.095229 | 0.009258 |
+| CDC | 0.095047 | 0.007126 | 0.330541 | 0.193033 | 1.095596 | 0.009233 |
+| MEPS | 0.095043 | 0.007446 | 0.330514 | 0.194723 | 1.096066 | 0.009977 |
+
+CDC 的等頻 ECE 點估計最低、MEPS 的 Brier 與 Log Loss 點估計最低；相對 Clinical-only 的 **Brier、ECE、Log Loss 之 2,000 次配對 95% CI 都跨零**。三組各自最高風險 10% 的平均預測風險／實際再住院率：Clinical-only **0.272873／0.288016**、CDC **0.272739／0.288520**、MEPS **0.272521／0.288721**，皆呈約 1.5–1.6 個百分點的低估；各組最高風險名單不完全相同。[校準比較 CI](results/final_calibration_three_versions_seed777/calibration_paired_bootstrap.csv)｜[局部放大圖](results/final_calibration_three_versions_seed777/calibration_curve_zoomed.png)。
+
+## External Data 接法演進：來源、對齊與模型輸入
+
+此節按**接入機制**整理歷來使用過的外部資料；同一名稱的來源可能提供不同標籤與特徵。AHRQ CCS 是 ICD-9 分類對照表，協助 UCI 與 MEPS／CMS 對齊，**不是帶患者標籤的外部隊列**。各階段模型基底、隊列或門檻可能不同，效果只能與該階段自己的同折基線比較。正式簡報採用的五折 1／2／2 接法以本節第一表與上方最新結果為準。
+
+### 目前正式接法與共同對齊欄位
+
+| 來源／訓練目標 | 外部原始輸入 → UCI 對應 | 實際加入最終 CatBoost 的欄位 | 未匹配／缺值與模型 |
+|---|---|---|---|
+| **CDC BRFSS 2015**；僅糖尿病受訪者，`GenHlth` 4／5 = 自評健康尚可／差 | CDC `Age` 類別→UCI `age` 十歲區間中點；`Sex`→`gender`；`HighBP`→UCI `diag_1/2/3` 任一 ICD-9 401–405；`HighChol`→任一 272。這四欄是 Teacher 的共同 bridge，非四個直接加入的外部欄。 | `cdc_poor_health` 一欄：外部 **CatBoost Teacher** 對每筆 UCI 的自評健康不佳機率；CatBoost 為 Raw 46＋CCS 3＋此欄。 | 無診斷證據的血壓／血脂旗標為 0；Teacher 只用 CDC 標籤訓練一次，UCI CatBoost 在每個外層訓練折重訓。[實作](scripts/experiments/run_ccs_external_catboost_5fold.py#L35-L70)、[bridge](scripts/experiments/run_cdc_xgb.py#L90-L181) |
+| **MEPS 2008–2012 全疾病事件**；同人出院後第 1–30 天再次住院，由事件日期建立標籤 | MEPS `age`→UCI `age`、`sex`→`gender`、`race_common`→`race`、`length_of_stay`→`time_in_hospital`；與住院事件連結的 CCS→UCI `diag_1/2/3` 映射的 CCS 群組，最多 64 個常見群組。 | `meps_30d_teacher_risk`：外部 CatBoost Teacher 的 30 天風險輸出；`meps_ccs_log_support = log(1 + Σ 已匹配 CCS 群組在 MEPS 的事件數)`。CatBoost 為 Raw 46＋CCS 3＋兩欄。 | 不確定日期／觀察期的事件不作確定陰性；未知 CCS 指示全 0，support 隨實際群組計數。Teacher 用 MEPS 標籤訓練，UCI CatBoost 每折重訓。[表示法](src/diabetes_project/meps_30d_transfer.py#L18-L69)、[接入](scripts/experiments/run_meps_all_disease_30d_transfer.py#L75-L137) |
+| **CMS HRRP**；四項全國風險標準化 30 天再住院措施 | `READM_30_AMI/HF/PN/COPD`→近似 CCS_100／108／122／127，只比 UCI 主要診斷 `diag_1` 的 `ccs_diag_1`；來源取 national rate，非醫院或個人率。 | `cms_readmission_rate = national_rate / 100`、`cms_mapped` 兩欄；CatBoost 為 Raw 46＋CCS 3＋兩欄。 | 無匹配填 `-1`、`0`；全隊列僅 16,413／99,343 筆匹配。醫院層級 score 不作模型輸入。[彙整](scripts/experiments/prepare_cms_readmission_prior.py#L20-L105)、[接入](scripts/experiments/run_ccs_external_catboost_5fold.py#L93-L120) |
+
+正式 Clinical-only、CDC、MEPS、CMS 以及新版兩兩／三來源組合均使用**同一個 Raw＋CCS HGB**，外部欄只進 CatBoost：`p = 0.5 × p_HGB(Raw＋CCS) + 0.5 × p_CatBoost(Raw＋CCS＋選定外部欄)`。融合前沒有另做機率校準；每個組合的 CatBoost 使用同一組在訓練側選好的折別參數並於該外層訓練折擬合。[組合與 feature 清單](scripts/experiments/run_final_external_combinations_5fold.py#L35-L56)、[OOF 檢查與擬合](scripts/experiments/run_final_external_combinations_5fold.py#L112-L180)。此區塊與下述歷史 XGBoost Teacher、MEPS Statistical 的同名來源不共用特徵定義。
+
+### 先前使用過的 CDC 接法
+
+| 方法族與時期 | 外部標籤／輸入、對應 UCI | 產生的特徵或模型操作 | 與正式接法的差別 |
+|---|---|---|---|
+| 早期 **CDC XGBoost health proxy** | 同樣以 CDC `Age`, `Sex`, `HighBP`, `HighChol` 和 UCI `age`, `gender`, `diag_1/2/3` 的高血壓／血脂代理值對齊；CDC 自評健康不佳為標籤。 | 產出 `cdc_poor_health`，加入 UCI 臨床 XGBoost 或原始 46 欄 CatBoost；早期三來源 `cdc` 使用這一版 Teacher。[程式](scripts/experiments/run_cms_meps_cdc_catboost.py#L63-L101) | **Teacher 是 XGBoost**，而最新正式版是 CatBoost；即使輸出欄名相同也不能混用。 |
+| **全體／糖尿病受訪者 health proxy 與 bridge 控制** | 相同四個共同 bridge；分別用全部 CDC 合格受訪者、糖尿病受訪者學習自評健康風險。[程式](scripts/experiments/run_cdc_5fold.py#L227-L253) | `cdc_proxy_all`、`cdc_proxy_diabetes` 作為附加風險欄；另有只放 bridge、不放分數的控制。 | 用於早期 CDC 臨床 XGBoost 比較，非最終 CatBoost Teacher。 |
+| **健康群組／DiffWalk／encoder** | CDC 的一般健康、活動困難與共病問卷標籤；UCI 以共同人口與 ICD-9 共病代理欄位對齊。 | 將健康分數、群組特徵或學得的 embedding 加入 UCI 模型，並做真值／置換 DiffWalk 控制與 encoder 對照。[程式](scripts/experiments/run_cdc_encoder_control.py#L649-L680)、[結果](results/cdc_diffwalk_control_results/summary.csv) | 是另一組多欄或表示學習實驗；不能說最終 CDC 版本含 DiffWalk／embedding。 |
+
+CDC 的 `poor_health` 與 `DiffWalk` 都是問卷健康概念，**沒有 30 天再住院標籤**。ICD-9 代理值表示病歷中有相關診斷，不等於問卷中的完整病史。早期 CDC 結果見[歷史對照](#cdc-brfss)與[完整實作稽核](results/final_external_data_audit/EXTERNAL_DATA_FINAL_AUDIT.md)。
+
+### 先前使用過的 MEPS 接法
+
+| 方法族 | MEPS 輸入／標籤與 UCI 對齊 | 實際輸出或接入方式 | 階段與限制 |
+|---|---|---|---|
+| **人口／健康／利用率 cell statistics** | MEPS 年度 `age`, `sex`, `race_common` 對 UCI `age`, `gender`, `race`；以相近人口格查 MEPS 急診、住院、健康狀態、醫療費用。 | 早期欄位含 `meps_er_rate`, `meps_ip_rate`, `meps_physical_health`, `meps_mental_health`, `meps_general_health`, `meps_activity_limitation`, `meps_er_visits`, `meps_inpatient_nights`, `meps_log_total_expense`；有直接人口欄與群組統計的對照。[程式](scripts/experiments/run_meps_cell_linkage.py#L53-L92) | 年度利用與健康狀態，不是 30 天再住院；部分早期實驗使用較保守的臨床特徵集。 |
+| **連續年度利用率 Teacher／domain weighting** | MEPS 同一人連續兩年，以當年 `age`, `sex`, `race_common`、急診及住院利用史預測**次年** ER／住院；UCI 對應 `age`, `gender`, `race`, `number_emergency>0`, `number_inpatient>0`。 | 兩個外部風險欄 `meps_weighted_er`, `meps_weighted_ip` 加到 HGB；以外層訓練折 UCI 特徵估 domain weights，或用外部風險與 HGB logit 的交互做 residual correction。[bridge](src/diabetes_project/harmonized_meps.py#L12-L82)、[HGB](scripts/experiments/run_meps_augmented_hgb.py#L48-L91)、[校正](scripts/experiments/run_meps_residual_correction.py#L37-L64) | 次年利用標籤與 30 天再住院不相等；domain weighting 是舊版流程。 |
+| **年度 diagnosis×CCS 群組統計** | MEPS 連續年度 person-year 的疾病條件以 CCS 分組；UCI `diag_1/2/3` 經同一 AHRQ CCS 表對齊。 | 對各 CCS 算次年 ER／住院平滑率，三個診斷位置聚合成 `meps_ccs_er_mean`, `meps_ccs_ip_mean`, `meps_ccs_er_max`, `meps_ccs_ip_max`，加到 HGB。[程式](scripts/experiments/run_meps_ccs_group_hgb.py#L122-L170) | 年度標籤；與下列同事件 30 天統計分開。 |
+| **糖尿病事件 30 天 CCS 統計** | 2008–2012 糖尿病住院事件，按 `year`, `person_key`, `event_id` 連結同事件 CCS；標籤為 30 天再住院、急診再訪。UCI 三個診斷映到 CCS。 | 對至少 30 筆群組，以 `(群組正例＋50×全體率)/(群組筆數＋50)` 平滑；三位置均值／最大值形成 `meps_ccs_readmit_mean`, `meps_ccs_revisit_mean`, `meps_ccs_readmit_max`, `meps_ccs_revisit_max`。曾加到 HGB，也曾加到**原始 46 欄 CatBoost** 與其他來源組合。[統計](scripts/experiments/run_meps_ccs_group_hgb.py#L171-L215)、[舊三來源](scripts/experiments/run_cms_meps_cdc_catboost.py#L39-L48) | 舊四欄 Statistical 版本；最終全疾病 Teacher **沒有**加入這四欄。 |
+| **Soft prefix／parent 回退** | 同事件 CCS 缺失時，用 MEPS 觀察到的 ICD-9 前綴→CCS 分布，再退到較廣的父前綴；UCI `diag_1/2/3` 先取 ICD-9 前綴。 | 每診斷位置產生 readmit、revisit、log_support、level，共 `meps_soft_*_{diag_1/2/3}` **12 欄**；另測試 shuffled control。[程式](scripts/experiments/run_meps_ccs_group_hgb.py#L35-L121) | 預設 CCS／prefix／parent／global 四級；實驗 AP 低於硬 CCS 群組版。 |
+| **MEPS 先驗、排名校正與殘差** | 使用同事件 CCS 30 天率，對齊 UCI `ccs_diag_1/2/3`。 | MEPS 作 UCI 群組風險的 prior，交叉擬合 `group_risk_diag_1/2/3`、mean、max；或依三診斷權重 **0.5／0.3／0.2** 算相對 log-odds 後加至 HGB 風險，強度只在內層選擇。[先驗](scripts/experiments/run_meps_group_prior_hgb.py#L23-L86)、[排名](scripts/experiments/run_meps_event_rank_correction.py#L27-L59) | 群組先驗會使用 UCI **訓練折**標籤估其 posterior；不是外部固定率，內層需 cross-fit，外層測試折標籤不得參與。 |
+| **事件／年度預訓練 embedding、風險融合、多任務** | MEPS 年度 ER／住院／支出或精確日期事件的 30 天再住院／急診標籤；UCI 以年齡、性別、種族、ICD-9 共病旗標、急診／住院史、住院日數與事件代理值對齊。 | MEPS 網路輸出風險或 16 維 embedding，加到 UCI XGBoost；另有外部風險與臨床風險加權平均、shared encoder／domain adapter。事件 proxy 曾用 UCI `admission_source_id==7`、`num_procedures>0`。 [事件 bridge](src/diabetes_project/event_transfer.py#L58-L105)、[縱向](src/diabetes_project/longitudinal_meps.py#L53-L100) | 部分早期方法採 99,340 筆舊隊列、其他 seed 或不同門檻；完整指標保留於後文歷史表，不能直接混進正式主表。 |
+| **糖尿病限定 30 天 Teacher 與 Joint NN** | 同事件 30 天標籤；共同表示含年齡、性別、種族、住院日數、CCS；UCI `diag_1/2/3` 任一命中相應 CCS。 | Teacher 的風險 `meps_30d_teacher_risk` 與 `meps_ccs_log_support` 加到 CatBoost；另一條 Joint NN 以 UCI 再住院及 MEPS 30 天標籤共同訓練共享層，**沒有固定 Teacher 欄**。[Teacher／Joint](scripts/experiments/run_meps_30d_joint_transfer.py#L34-L154) | 先前只篩糖尿病事件；後續全疾病 Teacher 用相同輸出欄與架構重做，但來源樣本改變。 |
+| **全疾病 30 天 Teacher（目前採用）** | 同上共同欄位；MEPS 2008–2012 **不限定糖尿病**的可判定事件，13,178 筆、9,672 人、1,215 正例。 | 先在外部資料訓練一次 CatBoost Teacher，固定 `meps_30d_teacher_risk`＋`meps_ccs_log_support` 兩欄加入 Raw＋CCS CatBoost；與固定 Raw＋CCS HGB 50/50 融合。[程式](scripts/experiments/run_meps_all_disease_30d_transfer.py#L75-L137) | 這是最終採用接法；外部資料與 UCI 的人群、時間及標籤邊界仍不同。 |
+
+**三種最容易混淆的 MEPS 機制**：Statistical 是查 CCS 群組的**觀察率**；Teacher 是對 UCI 共同欄位套用 MEPS 監督模型得到的**預測分數＋支持度**；Joint NN 是 MEPS loss 更新與 UCI 共用的**網路參數**，推論時不接收 Teacher 分數。完整原始欄位、缺值與模型架構見[既有靜態稽核](results/final_external_data_audit/EXTERNAL_DATA_FINAL_AUDIT.md)。
+
+### CMS 與 NHANES 的歷史接法、未採用來源
+
+| 來源／方法 | UCI 對應與新增欄位 | 模型及現況 |
+|---|---|---|
+| CMS 舊 HGB／原始 CatBoost | 同樣以 `diag_1→ccs_diag_1` 匹配四項 CMS 措施；`cms_readmission_rate`、`cms_mapped` 加到 HGB、原始 46 欄 CatBoost 或兩者，再以 50/50 融合。[程式](scripts/experiments/run_cms_group_prior_5fold.py#L49-L60) | 當時 CatBoost **沒有**另加 CCS 三欄；新正式版改為 Raw＋CCS CatBoost，兩者須各自與自己的基線比較。 |
+| NHANES 2015–2018 過去一年住院 Teacher | 糖尿病受訪者的 `age`, `male`, 五個 `race_*`；UCI 以 `age`, `gender`, `race` 對應。外部標籤是 `hospitalized_past_year`，以問卷權重訓練 Logistic Regression，輸出 `nhanes_hospitalization` 加到 CCS HGB。[程式](scripts/experiments/run_real_external_sources_hgb.py#L30-L52) | 年度曾住院，不是 UCI 的 30 天再住院；歷史對照，不納入正式外部資料三來源。 |
+| MEPS＋NHANES 人口格／外部多任務 | 同樣 age／sex／race bridge；MEPS 次年 ER／住院與 NHANES 過去一年住院保留各自標籤。人口格依 20 歲帶→性別→種族逐層回退，產生各任務 `*_rate`, `*_logit_lift`, `*_log_support`；雙來源另有 `dual_logit_lift_mean/gap`。另一方案以外部多任務網路產生分數；接到 CCS HGB，可另與原始 CatBoost 50/50 融合。[程式](src/diabetes_project/dual_external.py#L17-L145) | 歷史雙來源實驗，不等於最終 CDC＋MEPS＋CMS 的 1／2／2 模型。 |
+| HCUPnet | 曾討論下載與選擇疾病／年齡／再住院統計，但**目前沒有可核對的正式五折模型結果**。 | 不列為已驗證的外部接法；若本地檔案或後續實驗另有結果，需先核對再加入。 |
+
+上述所有外部資料衍生特徵都須區分「外部資料標籤」與 UCI 的目標；最後只有 UCI 模型的外層訓練折使用 UCI 再住院標籤。固定公開 CMS 全國率本身不使用 UCI 標籤；MEPS／CDC／NHANES Teacher 只在各自來源訓練。群組先驗、domain weighting、殘差校正等曾使用 **UCI 訓練折**作調整，不能稱為完全固定的外部特徵。多數接法需要診斷／出院資訊，應定位於**出院時預測**；觀察到的 AP 差不等於外部資料的因果效益。
 
 ## 研究協定與可重用資料
 
@@ -113,7 +231,7 @@ CCS 是 ICD-9 疾病分類表，單獨使用 CCS 不算加入患者級外部資�
 
 ## 最終 External Data 單來源接法：CDC 1 欄、MEPS 2 欄、CMS 2 欄
 
-此處的 **1／2／2** 指各來源**分別**加入 UCI CatBoost 的外部特徵數，不包含原始 46 欄、`ccs_diag_1/2/3` 三欄或 HGB 的輸入。三組單來源實驗均使用相同 seed 777 病人互斥五折、每折只用外層訓練資料重訓 UCI CatBoost；CCS HGB 使用同一份已保存 OOF。表中 Precision、Recall、F1 以各測試折風險最高 10% 計算。**目前沒有把這三個新版接法同時放進一個 CatBoost 重訓的 1／2／2 三來源結果**；後文的舊三來源聯合實驗使用不同的 CDC 與 MEPS 接法，列在歷史紀錄。
+此處的 **1／2／2** 指各來源**分別**加入 UCI CatBoost 的外部特徵數，不包含原始 46 欄、`ccs_diag_1/2/3` 三欄或 HGB 的輸入。三組單來源實驗均使用相同 seed 777 病人互斥五折、每折只用外層訓練資料重訓 UCI CatBoost；CCS HGB 使用同一份已保存 OOF。表中 Precision、Recall、F1 以各測試折風險最高 10% 計算。**後續已完成新版兩兩與三來源 CatBoost 重訓**，結果見前文；後文的舊三來源聯合實驗使用不同的 CDC 與 MEPS 接法，列在歷史紀錄。
 
 | 來源與實驗 | 外部資料如何對齊 UCI | 加到 CatBoost 的欄位 | 未匹配或缺值 | 來源實作／結果 |
 | --- | --- | --- | --- | --- |
@@ -257,7 +375,7 @@ python scripts/experiments/analyze_calibration_5fold.py --bins 10 --bootstrap 20
 
 ## 歷史 External Data 接法：舊 CDC、MEPS Statistical 與三來源聯合
 
-以下保留已完成的舊版五折結果；CDC 使用 XGBoost Teacher，MEPS 使用四個 CCS 群組統計欄位。它們不是上方 CDC CatBoost Teacher／全疾病 MEPS Teacher 的 1／2／2 接法，也沒有測得新版三來源聯合結果。
+以下保留已完成的舊版五折結果；CDC 使用 XGBoost Teacher，MEPS 使用四個 CCS 群組統計欄位。它們不是上方 CDC CatBoost Teacher／全疾病 MEPS Teacher 的 1／2／2 接法；新版三來源聯合結果已列於前文「新版 External Data 兩兩與三來源組合」。
 
 ### CMS HRRP
 

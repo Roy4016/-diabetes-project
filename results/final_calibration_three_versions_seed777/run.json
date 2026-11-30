@@ -1,0 +1,17 @@
+{
+  "seed": 777,
+  "folds": 5,
+  "bootstrap": 2000,
+  "bins": 10,
+  "probability_clip_epsilon": 1e-12,
+  "quantile_rule": "per model and fold, re-estimated each bootstrap",
+  "equal_width_rule": "10 equal-width bins over [0,1]",
+  "bootstrap_unit": "patient within fold; same patient draws for all models",
+  "source_paths": {
+    "reference_oof": "/media/synology/G/314554044/diabetes_project/results/meps_event_ccs_group_hgb_seed777/oof_all.csv",
+    "clinical_oof": "/media/synology/G/314554044/diabetes_project/results/ccs_catboost_5fold_seed777/oof_all.csv.gz",
+    "cdc_oof": "/media/synology/G/314554044/diabetes_project/results/ccs_cdc_catboost_teacher_5fold_seed777/oof_all.csv.gz",
+    "meps_oof": "/media/synology/G/314554044/diabetes_project/results/meps_all_disease_30d_transfer_seed777/oof_all.csv.gz",
+    "meps_result_dir": "/media/synology/G/314554044/diabetes_project/results/final_feature_importance_ablation_seed777"
+  }
+}

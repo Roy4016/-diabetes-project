@@ -1,0 +1,144 @@
+{
+  "seed": 777,
+  "folds": 5,
+  "cohort_rows": 99343,
+  "patients": 69990,
+  "source_paths": {
+    "reference_oof": "/media/synology/G/314554044/diabetes_project/results/meps_event_ccs_group_hgb_seed777/oof_all.csv",
+    "ccs_oof": "/media/synology/G/314554044/diabetes_project/results/ccs_catboost_5fold_seed777/oof_all.csv.gz",
+    "cdc_oof": "/media/synology/G/314554044/diabetes_project/results/ccs_cdc_catboost_teacher_5fold_seed777/oof_all.csv.gz",
+    "cms_oof": "/media/synology/G/314554044/diabetes_project/results/ccs_external_catboost_5fold_seed777/oof_all.csv.gz",
+    "meps_oof": "/media/synology/G/314554044/diabetes_project/results/meps_all_disease_30d_transfer_seed777/oof_all.csv.gz",
+    "hospital": "/media/synology/G/314554044/diabetes_project/data/raw/uci/diabetic_data.csv",
+    "ccs_file": "/media/synology/G/314554044/diabetes_project/data/raw/ahrq/Single_Level_CCS_2015.zip",
+    "cdc": "/media/synology/G/314554044/diabetes_project/data/raw/cdc/diabetes_012_health_indicators_BRFSS2015.csv",
+    "cms_prior": "/media/synology/G/314554044/diabetes_project/data/processed/cms/cms_readmission_ccs_prior.csv",
+    "meps_events": "/media/synology/G/314554044/diabetes_project/data/processed/meps_events_all_disease_2008_2012/meps_all_disease_event_30d_model.csv",
+    "meps_event_ccs": "/media/synology/G/314554044/diabetes_project/data/processed/meps_events_all_disease_2008_2012/meps_inpatient_event_ccs.csv"
+  },
+  "baseline": "ccs_hgb_catboost_raw_plus_ccs_50",
+  "base_features": [
+    "race",
+    "gender",
+    "age",
+    "admission_type_id",
+    "discharge_disposition_id",
+    "admission_source_id",
+    "time_in_hospital",
+    "payer_code",
+    "medical_specialty",
+    "num_lab_procedures",
+    "num_procedures",
+    "num_medications",
+    "number_outpatient",
+    "number_emergency",
+    "number_inpatient",
+    "diag_1",
+    "diag_2",
+    "diag_3",
+    "number_diagnoses",
+    "max_glu_serum",
+    "A1Cresult",
+    "metformin",
+    "repaglinide",
+    "nateglinide",
+    "chlorpropamide",
+    "glimepiride",
+    "acetohexamide",
+    "glipizide",
+    "glyburide",
+    "tolbutamide",
+    "pioglitazone",
+    "rosiglitazone",
+    "acarbose",
+    "miglitol",
+    "troglitazone",
+    "tolazamide",
+    "examide",
+    "citoglipton",
+    "insulin",
+    "glyburide-metformin",
+    "glipizide-metformin",
+    "glimepiride-pioglitazone",
+    "metformin-rosiglitazone",
+    "metformin-pioglitazone",
+    "change",
+    "diabetesMed",
+    "ccs_diag_1",
+    "ccs_diag_2",
+    "ccs_diag_3"
+  ],
+  "external_features": {
+    "cdc": [
+      "cdc_poor_health"
+    ],
+    "meps": [
+      "meps_30d_teacher_risk",
+      "meps_ccs_log_support"
+    ],
+    "cms": [
+      "cms_readmission_rate",
+      "cms_mapped"
+    ]
+  },
+  "combinations": {
+    "cms_meps": [
+      "cms",
+      "meps"
+    ],
+    "cms_cdc": [
+      "cms",
+      "cdc"
+    ],
+    "meps_cdc": [
+      "meps",
+      "cdc"
+    ],
+    "cms_meps_cdc": [
+      "cms",
+      "meps",
+      "cdc"
+    ]
+  },
+  "teacher_audit": {
+    "cdc": {
+      "teacher": "CatBoost",
+      "respondents": 35346,
+      "target": "CDC self-rated general health fair/poor; not readmission",
+      "bridge_features": [
+        "bridge_age",
+        "bridge_sex",
+        "bridge_high_bp",
+        "bridge_high_chol"
+      ],
+      "validation_rows": 7070,
+      "held_out_cdc_ap": 0.4898568352301621,
+      "held_out_cdc_auroc": 0.5970849146849603,
+      "parameters": {
+        "iterations": 300,
+        "depth": 3,
+        "learning_rate": 0.05,
+        "l2_leaf_reg": 2.0
+      }
+    },
+    "meps": {
+      "events": 13178,
+      "persons": 9672,
+      "positive_events": 1215,
+      "linked_ccs_records": 14569,
+      "selected_groups": 64,
+      "validation": {
+        "MEPS_Validation_Rows": 2640,
+        "MEPS_Validation_Patients": 1935,
+        "MEPS_Validation_PR_AUC": 0.11844891195013733,
+        "MEPS_Validation_AUROC": 0.5890817229362568
+      }
+    }
+  },
+  "cms_mapped_rows": 16413,
+  "catboost_parameters": "saved raw+CCS outer-train selections from ccs_trials; same for every combination",
+  "fusion": "0.5 * saved CCS HGB OOF + 0.5 * external CatBoost OOF",
+  "threshold": "top 10% of each held-out fold",
+  "bootstrap": "2000 paired patient draws within each outer fold",
+  "feature_policy": "CDC/MEPS teachers use only external labels; UCI CatBoost uses outer-train labels only"
+}

@@ -1,0 +1,107 @@
+{
+  "source": "https://doi.org/10.3390/healthcare14091185",
+  "status": "paper-derived approximation; original code and exact grid/mapping unavailable",
+  "cohort_rows": 99343,
+  "patients": 69990,
+  "reference_oof": "/media/synology/G/314554044/diabetes_project/results/meps_ccs_group_hgb_seed777/oof_all.csv",
+  "seed": 777,
+  "features": [
+    "race",
+    "gender",
+    "age",
+    "admission_type_id",
+    "discharge_disposition_id",
+    "admission_source_id",
+    "time_in_hospital",
+    "medical_specialty",
+    "num_lab_procedures",
+    "num_procedures",
+    "num_medications",
+    "number_outpatient",
+    "number_emergency",
+    "number_inpatient",
+    "number_diagnoses",
+    "max_glu_serum",
+    "A1Cresult",
+    "metformin",
+    "repaglinide",
+    "nateglinide",
+    "chlorpropamide",
+    "glimepiride",
+    "acetohexamide",
+    "glipizide",
+    "glyburide",
+    "tolbutamide",
+    "pioglitazone",
+    "rosiglitazone",
+    "acarbose",
+    "miglitol",
+    "troglitazone",
+    "tolazamide",
+    "examide",
+    "citoglipton",
+    "insulin",
+    "glyburide-metformin",
+    "glipizide-metformin",
+    "glimepiride-pioglitazone",
+    "metformin-rosiglitazone",
+    "metformin-pioglitazone",
+    "change",
+    "diabetesMed",
+    "has_circulatory",
+    "has_respiratory",
+    "has_digestive",
+    "has_diabetes",
+    "has_injury",
+    "has_cancer",
+    "has_other_diagnosis"
+  ],
+  "feature_count": 49,
+  "feature_gap": "Article reports 55 predictors; this documented approximation has a different count",
+  "grid": [
+    {
+      "n_estimators": 200,
+      "max_depth": 3,
+      "learning_rate": 0.05
+    },
+    {
+      "n_estimators": 200,
+      "max_depth": 3,
+      "learning_rate": 0.1
+    },
+    {
+      "n_estimators": 200,
+      "max_depth": 5,
+      "learning_rate": 0.05
+    },
+    {
+      "n_estimators": 200,
+      "max_depth": 5,
+      "learning_rate": 0.1
+    },
+    {
+      "n_estimators": 400,
+      "max_depth": 3,
+      "learning_rate": 0.05
+    },
+    {
+      "n_estimators": 400,
+      "max_depth": 3,
+      "learning_rate": 0.1
+    },
+    {
+      "n_estimators": 400,
+      "max_depth": 5,
+      "learning_rate": 0.05
+    },
+    {
+      "n_estimators": 400,
+      "max_depth": 5,
+      "learning_rate": 0.1
+    }
+  ],
+  "inner_selection": "three-fold StratifiedGroupKFold, mean AUROC",
+  "weight": "negatives / positives in each training partition",
+  "threshold": "top 10 percent per outer test fold",
+  "device": "cpu"
+}

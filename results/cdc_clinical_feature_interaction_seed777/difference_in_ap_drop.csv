@@ -1,0 +1,4 @@
+Comparison,Observed,CI95_Lower,CI95_Upper,FractionPositive,BootstrapReplicates,ResamplingUnit
+No_number_inpatient|Difference_in_AP_Drop,0.00011793313547128759,-0.0007084157208549478,0.0009037003790923269,0.5535,2000,patient within fold
+No_discharge_disposition_id|Difference_in_AP_Drop,-0.00023941202128340694,-0.0009563188336945809,0.0005064511278585974,0.2725,2000,patient within fold
+No_both|Difference_in_AP_Drop,0.00037537023742439946,-0.00041921399268859857,0.001056031221932616,0.785,2000,patient within fold

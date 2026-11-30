@@ -10,7 +10,7 @@
 - **最終外部資料採用全疾病 MEPS 30 天 Teacher**：它把 `meps_30d_teacher_risk` 與 `meps_ccs_log_support` 兩欄加入 CCS CatBoost，再與 CCS HGB 50/50 融合。五折平均 AP **0.247526**，相同無 MEPS 基線 **0.247388**（ΔAP +0.000138；病人配對 95% CI **[-0.000494, +0.000712]**）。採用理由是 MEPS 標籤由實際 30 天再住院事件日期推得，與研究問題較接近；**不能宣稱 AP 已有可靠提升**。[結果](results/meps_all_disease_30d_transfer_seed777/summary.csv)｜[配對比較](results/meps_all_disease_30d_transfer_seed777/paired_ap_bootstrap.csv)
 - **新版單來源對照**：CDC 以 CatBoost Teacher 輸出 **1 欄**，CMS 輸出疾病彙總率與映射旗標 **2 欄**，全疾病 MEPS 輸出 Teacher 風險與 CCS 支持度 **2 欄**。同架構 CCS HGB＋CCS CatBoost 的 AP 分別為 CDC **0.247640**、CMS **0.247473**、MEPS **0.247526**，各自對無外部資料基線的配對 CI 均跨零。CDC 的點估計稍高於 MEPS，不能據此認定方法排序。[完整接法與六項指標](RESULTS_ANALYSIS.md#最終-external-data-單來源接法cdc-1-欄meps-2-欄cms-2-欄)
 - 跨三個 seed 的 HGB＋XGBoost 機率平均實驗中，**有 MEPS** 的 pooled OOF AP 為 0.238312，**無外部資料** 為 0.237798，差 +0.000514（病人 bootstrap 95% CI +0.000108 至 +0.000924）。這是不同於上項的「先跨 seed 平均預測，再計算 pooled AP」，不能與五折平均 AP 混排。[結果](results/meps_hgb_xgb_ensemble/summary.csv)｜[配對比較](results/meps_hgb_xgb_ensemble/patient_bootstrap.csv)
-- 使用者提供的 Rajpoot (2026) 圖片報告 **20% held-out test AP 0.237**，樣本為 99,340 encounters／69,987 patients；本專題最新五折資料為 99,343／69,990。多出的三筆恰是 `gender=Unknown/Invalid`，但無法單憑圖片確認對方是否因此排除。**分割與樣本數不同，不能以 0.239179 > 0.237 宣稱公平超越 SOTA。**
+- 使用者提供的 Rajpoot (2026) 圖片報告 **20% held-out test AP 0.237**，樣本為 99,340 encounters／69,987 patients；不能直接與本專題五折比較。後續已在相同 99,343 筆與 seed 777 五折上重跑 Rajpoot HGB 復現（AP **0.228703**）並完成同折配對比較，見下方「最新實驗」。
 
 最終簡報的外部資料流程如下；特徵數只計新增到 CatBoost 的欄位，三組都可與未接收外部特徵的 CCS HGB 做 50/50 機率融合。**最終採用 MEPS 單來源**；下方舊三來源聯合結果留作歷史比較。
 
@@ -20,7 +20,30 @@
 | MEPS 2008–2012 全疾病：2 欄 | `meps_30d_teacher_risk`, `meps_ccs_log_support` | 用實際事件日期推得的 30 天再住院標籤訓練 CatBoost Teacher，再以年齡、性別、種族、住院日數與 CCS 群組對齊 UCI |
 | CMS HRRP：2 欄 | `cms_readmission_rate`, `cms_mapped` | 四類全國疾病別再住院率只按 UCI 主要診斷 CCS 比對；未命中填 `-1`、`0` |
 
-這三個新版單來源接法**尚未共同訓練成一個 1／2／2 三來源模型**。詳細公式、缺值處理、六項指標與配對 CI 見 [結果總報告](RESULTS_ANALYSIS.md#最終-external-data-單來源接法cdc-1-欄meps-2-欄cms-2-欄)。
+三個新版來源的**單獨、兩兩及三來源 CatBoost 組合均已完成**；三來源 50/50 融合 AP **0.247521**，相對同架構無外部資料基線 +0.000133，病人配對 95% CI **[-0.000445, +0.000711]**。這些組合目前作延伸對照；最終簡報仍以 MEPS 單來源 50/50 為預先指定的外部方法。詳細公式、缺值處理、六項指標與配對 CI 見 [結果總報告](RESULTS_ANALYSIS.md#最終-external-data-單來源接法cdc-1-欄meps-2-欄cms-2-欄)及[新版組合結果](results/final_external_combinations_catboost_seed777/summary.csv)。
+
+從早期 CDC XGBoost 健康代理分數、MEPS 年度利用率／CCS 統計／預訓練與 Joint NN，到目前 CDC CatBoost Teacher、MEPS 全疾病 30 天 Teacher、CMS 四疾病國家率，**每種接法使用的標籤、對應 UCI 欄位、新增特徵與接收模型**已統整於[外部資料接法演進](RESULTS_ANALYSIS.md#external-data-接法演進來源對齊與模型輸入)。NHANES 雙來源屬歷史對照；HCUPnet 尚無可核對的正式五折模型結果。
+
+## 最新實驗：最終模型、消融與可靠度
+
+以下均沿用 99,343 次就醫、69,990 位病人、seed 777 的相同病人互斥五折；AP 是五折平均，Precision／Recall／F1 依各折最高風險 10% 計算。
+
+| 模型 | PR-AUC (Average Precision, AP) | AUROC | Precision | Recall | F1 | Brier |
+|---|---:|---:|---:|---:|---:|---:|
+| Salim-style XGBoost（論文啟發式近似復現） | 0.211323 | 0.659999 | 0.248640 | 0.218225 | 0.232442 | 0.096990 |
+| Rajpoot HGB 復現 | 0.228703 | 0.671776 | 0.272004 | 0.238729 | 0.254282 | 0.096042 |
+| Raw＋CCS CatBoost | 0.246917 | 0.682729 | 0.285096 | 0.250219 | 0.266521 | 0.095059 |
+| Clinical-only HGB＋CatBoost 50/50 | 0.247388 | 0.683406 | 0.288016 | 0.252783 | 0.269252 | 0.095055 |
+| **最終 MEPS HGB＋CatBoost 50/50** | 0.247526 | **0.683539** | **0.288721** | **0.253402** | **0.269911** | **0.095043** |
+| CDC HGB＋CatBoost 50/50 | **0.247640** | 0.683454 | 0.288520 | 0.253225 | 0.269722 | 0.095047 |
+
+最終 MEPS 相對 Salim-style XGBoost 與 Rajpoot HGB 的配對 ΔAP 分別為 **+0.036203**（95% CI **[+0.031496, +0.041059]**）及 **+0.018822**（**[+0.015637, +0.022157]**）；四組預定比較的 Bonferroni 敏感度區間仍為正。相對 Clinical-only 的 **+0.000138** 則跨零。這支持在本隊列、同折協定下優於兩個**文獻復現基線**，不代表外部資料本身已有可靠增益。[完整配對報告](results/final_sota_comparison_seed777/FINAL_SOTA_COMPARISON_REPORT.md)。
+
+最終 MEPS CatBoost 的 TreeSHAP 前五名是 `number_inpatient`、`discharge_disposition_id`、`diag_1`、`payer_code`、`meps_30d_teacher_risk`；MEPS 另一欄 `meps_ccs_log_support` 排第 24。對完整 MEPS Ensemble 重新訓練消融後，移除過去住院次數、原始診斷碼、CCS 診斷群的 AP 分別下降 **0.026423／0.003005／0.001908**；兩個 MEPS 欄位全部移除則下降 **0.000138**。SHAP 解釋 CatBoost 分支的模型使用情形；消融以完整融合模型作對照。[最終特徵報告](results/final_feature_importance_ablation_seed777/FINAL_FEATURE_IMPORTANCE_ABLATION_REPORT.md)。
+
+新版三版本校準分析使用原始 OOF 機率。Clinical-only／CDC／MEPS 的五折平均 **Brier** 為 **0.095055／0.095047／0.095043**，10 等頻箱 **ECE** 為 **0.007626／0.007126／0.007446**。外部版本相對 Clinical-only 的 Brier 與 ECE 配對 95% CI 均跨零；三者最高風險 10% 的實際再住院率皆高於平均預測機率約 **0.015–0.016**。[新版校準報告](results/final_calibration_three_versions_seed777/FINAL_CALIBRATION_REPORT.md)。
+
+以既有同折 OOF 探索融合權重時，Clinical-only 的 **HGB/CatBoost 30/70** AP 為 **0.248238**，MEPS 版為 **0.248453**，均高於各自 50/50；此比例由測試折結果挑選，正式結論仍採預先固定的 50/50。[權重實驗](results/hgb_catboost_blend_weights_baseline_seed777/summary.csv)。
 
 ## 資料與評估口徑
 

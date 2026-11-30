@@ -1,0 +1,2 @@
+Comparison,Observed,CI95_Lower,CI95_Upper,FractionPositive,BootstrapReplicates,ResamplingUnit
+CDC_minus_Clinical_Top10_Precision,0.000503524672708966,-0.001412803445215099,0.0029097648938720706,0.7285,2000,patient within fold

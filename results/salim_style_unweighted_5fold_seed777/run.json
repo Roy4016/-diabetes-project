@@ -1,0 +1,109 @@
+{
+  "status": "paper-derived approximation, not exact Salim/Ibrahim reproduction",
+  "source": "https://doi.org/10.3390/healthcare14091185",
+  "class_weight": "none for LR and RF; XGBoost scale_pos_weight=1",
+  "cohort_rows": 99343,
+  "patients": 69990,
+  "reference_oof": "/media/synology/G/314554044/diabetes_project/results/meps_ccs_group_hgb_seed777/oof_all.csv",
+  "seed": 777,
+  "features": [
+    "race",
+    "gender",
+    "age",
+    "admission_type_id",
+    "discharge_disposition_id",
+    "admission_source_id",
+    "time_in_hospital",
+    "medical_specialty",
+    "num_lab_procedures",
+    "num_procedures",
+    "num_medications",
+    "number_outpatient",
+    "number_emergency",
+    "number_inpatient",
+    "number_diagnoses",
+    "max_glu_serum",
+    "A1Cresult",
+    "metformin",
+    "repaglinide",
+    "nateglinide",
+    "chlorpropamide",
+    "glimepiride",
+    "acetohexamide",
+    "glipizide",
+    "glyburide",
+    "tolbutamide",
+    "pioglitazone",
+    "rosiglitazone",
+    "acarbose",
+    "miglitol",
+    "troglitazone",
+    "tolazamide",
+    "examide",
+    "citoglipton",
+    "insulin",
+    "glyburide-metformin",
+    "glipizide-metformin",
+    "glimepiride-pioglitazone",
+    "metformin-rosiglitazone",
+    "metformin-pioglitazone",
+    "change",
+    "diabetesMed",
+    "has_circulatory",
+    "has_respiratory",
+    "has_digestive",
+    "has_diabetes",
+    "has_injury",
+    "has_cancer",
+    "has_other_diagnosis"
+  ],
+  "feature_count": 49,
+  "known_gap": "Paper states 55 predictors but does not release exact mappings/grid; this implementation has a different count",
+  "xgb_grid": [
+    {
+      "n_estimators": 200,
+      "max_depth": 3,
+      "learning_rate": 0.05
+    },
+    {
+      "n_estimators": 200,
+      "max_depth": 3,
+      "learning_rate": 0.1
+    },
+    {
+      "n_estimators": 200,
+      "max_depth": 5,
+      "learning_rate": 0.05
+    },
+    {
+      "n_estimators": 200,
+      "max_depth": 5,
+      "learning_rate": 0.1
+    },
+    {
+      "n_estimators": 400,
+      "max_depth": 3,
+      "learning_rate": 0.05
+    },
+    {
+      "n_estimators": 400,
+      "max_depth": 3,
+      "learning_rate": 0.1
+    },
+    {
+      "n_estimators": 400,
+      "max_depth": 5,
+      "learning_rate": 0.05
+    },
+    {
+      "n_estimators": 400,
+      "max_depth": 5,
+      "learning_rate": 0.1
+    }
+  ],
+  "xgb_selection": "three-fold patient-disjoint inner AUROC",
+  "lr": "LogisticRegression(C=1, lbfgs, max_iter=1000)",
+  "rf": "RandomForestClassifier(n_estimators=100, sklearn defaults otherwise)",
+  "threshold": "top 10 percent of risk per outer test fold",
+  "device": "cpu"
+}
