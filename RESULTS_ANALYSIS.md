@@ -229,6 +229,31 @@ CCS 是 ICD-9 疾病分類表，單獨使用 CCS 不算加入患者級外部資�
 | 60/40 | 0.246502 | 0.682878 | **0.288419** | **0.253136** | **0.269628** | 0.095104 |
 | 70/30 | 0.245193 | 0.682130 | 0.287915 | 0.252694 | 0.269157 | 0.095170 |
 
+### 在訓練側 Validation 選融合比例：Clinical-only 與 MEPS
+
+為避免直接用外層測試結果選出 30/70，後續在每個外層訓練折內使用已保存的**患者互斥 validation 分割**。HGB 的 validation 機率取自同折重新訓練結果；Raw＋CCS CatBoost 與加入兩個全疾病 MEPS 欄位的 CatBoost 各自只在其餘訓練患者上擬合，再預測同一批 validation 個案。對 `p = w × p_HGB + (1−w) × p_CatBoost` 試算 `w = 0.0, 0.1, …, 1.0`，各版本獨立選取 validation **PR-AUC (Average Precision, AP)** 最高的比例；完全同分時優先接近 50/50。選定後只把比例套用到原先由完整外層訓練折擬合的兩分支 OOF，不使用該外層測試折標籤選比例。固定 50/50 與先前從測試 OOF 觀察的 30/70 一併作對照。[程式](scripts/experiments/evaluate_validation_selected_ensemble.py)｜[逐折驗證 AP](results/validation_selected_ensemble_seed777/validation_weight_grid.csv)｜[逐折測試指標](results/validation_selected_ensemble_seed777/fold_metrics.csv)。
+
+| 版本 | 各折選出 HGB／CatBoost | PR-AUC (Average Precision, AP) | AUROC | Precision | Recall | F1 | Brier |
+|---|---|---:|---:|---:|---:|---:|---:|
+| Clinical-only：固定 50/50 | — | 0.247388 | 0.683406 | 0.288016 | 0.252783 | 0.269252 | 0.095055 |
+| Clinical-only：Validation 選比例 | 30/70、20/80、30/70、30/70、30/70 | 0.248138 | 0.683892 | 0.285599 | 0.250661 | 0.266992 | 0.095005 |
+| Clinical-only：固定 30/70（事後探索） | — | 0.248238 | 0.683815 | 0.285599 | 0.250661 | 0.266992 | 0.095006 |
+| MEPS：固定 50/50 | — | 0.247526 | 0.683539 | 0.288721 | 0.253402 | 0.269911 | 0.095043 |
+| MEPS：Validation 選比例 | 40/60、20/80、30/70、30/70、40/60 | 0.248302 | 0.684096 | 0.287009 | 0.251899 | 0.268310 | 0.094995 |
+| MEPS：固定 30/70（事後探索） | — | 0.248453 | 0.683971 | 0.287210 | 0.252076 | 0.268498 | 0.094990 |
+
+六指標是同一 99,343 筆、seed 777、患者互斥五折的測試折算術平均；Precision／Recall／F1 依每折最高風險 **10%**，人數採專案正式規則的向下取整。選權重目標是 AP，因此 F1 低於固定 50/50 並不矛盾；此處未對 F1 差值做配對區間。[完整平均與標準差](results/validation_selected_ensemble_seed777/summary.csv)。
+
+| 配對比較：前者 − 後者 | ΔAP | 病人分折 Bootstrap 95% CI |
+|---|---:|---:|
+| Clinical-only Validation 選比例 − 固定 50/50 | +0.000750 | [−0.000139, +0.001575] |
+| Clinical-only Validation 選比例 − 探索性固定 30/70 | −0.000101 | [−0.000276, +0.000089] |
+| MEPS Validation 選比例 − 固定 50/50 | +0.000776 | [+0.000015, +0.001528] |
+| MEPS Validation 選比例 − 探索性固定 30/70 | −0.000151 | [−0.000457, +0.000165] |
+| MEPS Validation 選比例 − Clinical-only Validation 選比例 | +0.000164 | [−0.000606, +0.001032] |
+
+每組均為 **2,000 次 patient-within-fold 配對重抽樣**，估計量是五折 AP 差的算術平均。[原始比較表](results/validation_selected_ensemble_seed777/paired_ap_bootstrap.csv)。MEPS 選比例相對固定 50/50 的**名義** 95% CI 略高於零，但差距很小，且此權重研究發生在多輪模型探索後、沒有多重比較校正；不能視為已獲獨立資料確認的泛化提升。Clinical-only 同比較的 CI 跨零；MEPS 選比例相對 Clinical-only 選比例的 CI 也跨零，**不能宣稱 MEPS 本身已改善 AP**。對探索性固定 30/70 的兩個 CI 都跨零，不能說它優於驗證集選比例。CatBoost 超參數沿用先前在各外層訓練資料內完成的選擇，本段只新增融合比例選擇，並非重新設計所有超參數的完整 nested CV。
+
 ## 最終 External Data 單來源接法：CDC 1 欄、MEPS 2 欄、CMS 2 欄
 
 此處的 **1／2／2** 指各來源**分別**加入 UCI CatBoost 的外部特徵數，不包含原始 46 欄、`ccs_diag_1/2/3` 三欄或 HGB 的輸入。三組單來源實驗均使用相同 seed 777 病人互斥五折、每折只用外層訓練資料重訓 UCI CatBoost；CCS HGB 使用同一份已保存 OOF。表中 Precision、Recall、F1 以各測試折風險最高 10% 計算。**後續已完成新版兩兩與三來源 CatBoost 重訓**，結果見前文；後文的舊三來源聯合實驗使用不同的 CDC 與 MEPS 接法，列在歷史紀錄。

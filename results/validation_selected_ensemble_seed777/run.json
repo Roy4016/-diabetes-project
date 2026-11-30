@@ -1,0 +1,26 @@
+{
+  "seed": 777,
+  "reference_oof": "/media/synology/G/314554044/diabetes_project/results/meps_event_ccs_group_hgb_seed777/oof_all.csv",
+  "clinical_oof": "/media/synology/G/314554044/diabetes_project/results/ccs_catboost_5fold_seed777/oof_all.csv.gz",
+  "meps_oof": "/media/synology/G/314554044/diabetes_project/results/meps_all_disease_30d_transfer_seed777/oof_all.csv.gz",
+  "assignments": "/media/synology/G/314554044/Bhuvan_Rajpoot_SSRN/5-fold-reproduce/results/five_fold/fold_assignments.csv.gz",
+  "validation_dir": "/media/synology/G/314554044/diabetes_project/results/validation_f1_threshold_seed777",
+  "catboost_trials": "/media/synology/G/314554044/diabetes_project/results/ccs_catboost_5fold_seed777/catboost_inner_trials.csv",
+  "weights": [
+    0.0,
+    0.1,
+    0.2,
+    0.30000000000000004,
+    0.4,
+    0.5,
+    0.6000000000000001,
+    0.7000000000000001,
+    0.8,
+    0.9,
+    1.0
+  ],
+  "selection": "maximize inner validation AP independently within each outer training fold",
+  "tie_break": "closest to 50:50, then lower HGB weight",
+  "test": "apply selected weight to previously saved full-outer-train OOF components",
+  "note": "CatBoost hyperparameters were selected previously on an inner subset of each outer training fold; weight selection uses the saved independent assignment and remains exploratory."
+}

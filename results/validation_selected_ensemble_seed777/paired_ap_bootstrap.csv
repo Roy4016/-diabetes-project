@@ -1,0 +1,6 @@
+Treatment,Control,MeanFold_Delta_PR_AUC,CI95_Lower,CI95_Upper,FractionPositive,BootstrapReplicates,ResamplingUnit
+clinical_validation_selected,clinical_fixed_50_50,0.0007499238390737739,-0.00013870724349513946,0.0015752301910774745,0.9545,2000,patient within fold
+clinical_validation_selected,clinical_exploratory_30_70,-0.0001007397318103509,-0.0002761096634354707,8.941003339470952e-05,0.168,2000,patient within fold
+meps_validation_selected,meps_fixed_50_50,0.0007763978910112878,1.5392438918705313e-05,0.001528452141492505,0.979,2000,patient within fold
+meps_validation_selected,meps_exploratory_30_70,-0.0001513540227887633,-0.0004565610382053799,0.00016475075461699375,0.172,2000,patient within fold
+meps_validation_selected,clinical_validation_selected,0.00016424597633595271,-0.0006062994320484725,0.0010316146230201029,0.6685,2000,patient within fold

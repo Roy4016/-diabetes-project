@@ -43,7 +43,7 @@
 
 新版三版本校準分析使用原始 OOF 機率。Clinical-only／CDC／MEPS 的五折平均 **Brier** 為 **0.095055／0.095047／0.095043**，10 等頻箱 **ECE** 為 **0.007626／0.007126／0.007446**。外部版本相對 Clinical-only 的 Brier 與 ECE 配對 95% CI 均跨零；三者最高風險 10% 的實際再住院率皆高於平均預測機率約 **0.015–0.016**。[新版校準報告](results/final_calibration_three_versions_seed777/FINAL_CALIBRATION_REPORT.md)。
 
-以既有同折 OOF 探索融合權重時，Clinical-only 的 **HGB/CatBoost 30/70** AP 為 **0.248238**，MEPS 版為 **0.248453**，均高於各自 50/50；此比例由測試折結果挑選，正式結論仍採預先固定的 50/50。[權重實驗](results/hgb_catboost_blend_weights_baseline_seed777/summary.csv)。
+以既有同折 OOF 探索融合權重時，Clinical-only 的 **HGB/CatBoost 30/70** AP 為 **0.248238**，MEPS 版為 **0.248453**；這個固定比例是看過外層測試結果後提出，不能作獨立選參證據。[權重探索](results/hgb_catboost_blend_weights_baseline_seed777/summary.csv)。後續改用**每個外層訓練折內的患者互斥 validation**，從 HGB 權重 0.0–1.0（間隔 0.1）按 AP 選比例，再套用已保存的外層測試 OOF：Clinical-only 選出 30/70、20/80、30/70、30/70、30/70，五折 AP **0.248138**；MEPS 選出 40/60、20/80、30/70、30/70、40/60，五折 AP **0.248302**。對固定 50/50 的病人分折配對 ΔAP 分別為 **+0.000750**（95% CI **[−0.000139, +0.001575]**）與 **+0.000776**（**[+0.000015, +0.001528]**）。MEPS 的名義區間僅略高於零；MEPS 與 Clinical-only 都採驗證集選比例時，差 **+0.000164**（**[−0.000606, +0.001032]**），仍無外部資料增益的可靠證據。這是後續探索性選權重分析，正式預先指定的 50/50 結果仍保留。[六指標與逐折權重](results/validation_selected_ensemble_seed777/summary.csv)｜[配對 Bootstrap](results/validation_selected_ensemble_seed777/paired_ap_bootstrap.csv)。
 
 ## 資料與評估口徑
 
